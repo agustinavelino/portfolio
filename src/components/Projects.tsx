@@ -93,6 +93,7 @@ export default function Projects() {
           next: ui.projects.next,
           close: ui.projects.close,
           image: ui.projects.image,
+          video: ui.projects.video,
         }}
         header={<h2 className={labelClass}>Projects</h2>}
       />

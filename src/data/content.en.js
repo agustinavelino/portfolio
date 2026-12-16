@@ -43,6 +43,36 @@ export const skills = {
 
 export const projects = [
   {
+    title: "DASH: wireless 40-yard dash timer with ESP32",
+    category: "Wireless embedded systems",
+    details: [
+      "A system for timing the 40-yard dash in a youth American football league in Mexico City. It started as my social service project, and I designed and built it on my own: electronics, firmware, web app, 3D-printed enclosure and testing. Today the dash is timed with a handheld stopwatch, which typically reads 0.2–0.3 s faster than the real time and varies with whoever holds it, and commercial systems cost thousands of dollars. The requirements were times to the hundredth with a measured, documented error, splits at 10 and 40 yd, the result on the coach's phone in under 2 s, and battery operation on a field with no internet.",
+      "It uses three identical tripod stations —start, intermediate gate and finish—, each with an ESP32 WROOM-32U with an external SMA antenna, a VL53L1X laser distance sensor and an 18650 cell with a TP4056 charger and MT3608 boost converter. All run the same firmware, and a DIP switch sets the role. The core decision is distributed timestamping: each station stamps the crossing with its own clock inside the interrupt, so radio latency never enters the measurement. The finish station syncs the clocks every 30 s with bursts of 7 ESP-NOW ping-pongs and keeps the one with the shortest round trip instead of averaging them, which cuts the link-asymmetry bound from ±10 ms to ±75 µs. The finish is also the hub, so there is no fourth unit: it runs its own WiFi network and serves a 15.4 KB app with no external dependencies over WebSocket. In parallel I designed a 4-layer 50×80 mm PCB in KiCad with the module soldered on (76 parts, zero DRC errors). It was quoted at ~4,100 MXN, so the first delivery was built on perfboard, with ~455 MXN in materials for all three boards. The enclosure is ASA, modeled in SolidWorks with parametric Python scripts, with interchangeable 0° to 25° wedges to tilt the sensor.",
+      "I validated each term of the error budget on the bench and wrote down the prediction before measuring. With one wired pulse feeding two boards, where the true value is zero, sync came out at σ = 168 µs over 200 events, 30 times below the 5 ms requirement. With the finish serving the app to three phones reloading every second, it rose to σ ≤ 488 µs with no losses, although slow sync bursts went from 14 % to 30 %. With two sensors watching the same crossing I measured σ = 10.93 ms between them (7.73 ms per sensor). My written prediction was 10.7 ms: the number matches, but the mechanism I built it on is not what the data shows, and ~3.8 ms per sensor remains unexplained. What did become clear is that the error is dominated by the sensor's sampling, not the radio. Along the way I fixed an offset of exactly 4 pulses (the node counted edges while the hub was booting; a handshake before enabling interrupts solved it), hangs caused by the sensor's latched INT pin, an I2C bus that only worked on the breadboard after dropping it from 400 to 100 kHz, and ESP32 brownouts when powered from the PC's USB. In December 2026 I tested the complete system on the field, on battery and measuring for real: runs of 4.75 and 5.23 s with a 1.74 s split at 10 yd. Comparing its field accuracy against an independent reference is still pending. If I did it again, I would move off the breadboard sooner and add a reference LED to bench tests from the start.",
+    ],
+    highlights: [
+      "Radio clock sync: σ = 168 µs against a 5 ms requirement",
+      "With WiFi and three phones loading the app: σ ≤ 488 µs and 0 losses",
+      "Per-sensor error of σ = 7.73 ms; predicted 10.7 ms between two sensors and measured 10.93 ms",
+      "Real field test: 40 yd in 5.23 s with a 1.74 s split, live on the phone",
+      "15.4 KB web app served by the station itself over WebSocket, no internet",
+      "110 unit tests of the timing logic with g++",
+    ],
+    tags: ["ESP32 / C++", "KiCad", "Embedded systems", "SolidWorks"],
+    github: "",
+    image: "/images/dash/estacion-tripie.webp",
+    gallery: [
+      { video: "/videos/dash/corrida-cancha.mp4", poster: "/videos/dash/corrida-cancha.webp" },
+      { video: "/videos/dash/resultado-telefono.mp4", poster: "/videos/dash/resultado-telefono.webp" },
+      "/images/dash/estacion-interior.webp",
+      "/images/dash/render-gabinete.webp",
+      "/images/dash/pcb-3d.webp",
+      "/images/dash/pcb-ruteo.webp",
+      "/images/dash/exp0-sincronizacion.webp",
+      "/images/dash/exp1-sensores.webp",
+    ],
+  },
+  {
     title: "Analog instrumentation for a hybrid dehydrator",
     category: "Electronics and instrumentation",
     details: [
@@ -213,6 +243,7 @@ export const ui = {
     next: 'Next project',
     close: 'Close',
     image: 'Image {n}',
+    video: 'Video {n}',
     viewOnGitHub: 'View on GitHub →',
     highlights: 'Highlights',
   },

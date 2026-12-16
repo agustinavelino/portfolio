@@ -31,11 +31,28 @@ const EASE = [0.22, 1, 0.36, 1] as const
 
 const GAP = 16 // gap-4
 
+/**
+ * Elemento de la galería: la ruta de una imagen, o un video con su póster. El
+ * póster es la miniatura y lo que se ve antes de darle play, así que el video
+ * no se descarga hasta que alguien lo pide (`preload="none"`).
+ */
+export type GalleryItem = string | { video: string; poster: string }
+
+type Media = { kind: 'image'; src: string } | { kind: 'video'; src: string; poster: string }
+
+const toMedia = (item: GalleryItem): Media =>
+  typeof item === 'string'
+    ? { kind: 'image', src: item }
+    : { kind: 'video', src: item.video, poster: item.poster }
+
+/** La imagen fija que representa al elemento: la propia imagen o el póster. */
+const still = (m: Media) => (m.kind === 'video' ? m.poster : m.src)
+
 export type CarouselCard = {
   /** Imagen de portada: es la que aparece en la tarjeta y la que se transforma al abrir. */
   src: string
-  /** Imágenes adicionales que solo se ven dentro del panel abierto. Opcional. */
-  gallery?: string[]
+  /** Imágenes o videos adicionales que solo se ven dentro del panel abierto. Opcional. */
+  gallery?: GalleryItem[]
   title: string
   category: string
   content: ReactNode
@@ -47,6 +64,8 @@ type CarouselLabels = {
   close: string
   /** Plantilla para el aria-label de las miniaturas, p. ej. "Imagen {n}". */
   image: string
+  /** Igual, para las miniaturas de video: "Video {n}". */
+  video: string
 }
 
 const CarouselContext = createContext<{
@@ -54,7 +73,7 @@ const CarouselContext = createContext<{
   labels: CarouselLabels
 }>({
   onCardClose: () => {},
-  labels: { prev: 'Anterior', next: 'Siguiente', close: 'Cerrar', image: 'Imagen {n}' },
+  labels: { prev: 'Anterior', next: 'Siguiente', close: 'Cerrar', image: 'Imagen {n}', video: 'Video {n}' },
 })
 
 export function Carousel({
@@ -198,7 +217,7 @@ function ArrowButton({
 
 export function Card({ card, index }: { card: CarouselCard; index: number }) {
   const [open, setOpen] = useState(false)
-  /** Índice dentro de `images`: 0 es la portada. */
+  /** Índice dentro de `media`: 0 es la portada. */
   const [active, setActive] = useState(0)
   const containerRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
@@ -207,7 +226,8 @@ export function Card({ card, index }: { card: CarouselCard; index: number }) {
   const reduced = useReducedMotion()
   const uid = useId()
 
-  const images = [card.src, ...(card.gallery ?? [])]
+  const media: Media[] = [{ kind: 'image', src: card.src }, ...(card.gallery ?? []).map(toMedia)]
+  const current = media[active]
 
   // Con movimiento reducido no se comparte layout entre tarjeta y panel.
   const layoutId = (part: string) => (reduced ? undefined : `${part}-${uid}`)
@@ -331,50 +351,83 @@ export function Card({ card, index }: { card: CarouselCard; index: number }) {
                       desenfocada y apagada. Es el archivo ya descargado, así
                       que no cuesta una petición más. */}
                   <img
-                    src={images[active]}
+                    src={still(current)}
                     alt=""
                     aria-hidden="true"
                     className="absolute inset-0 h-full w-full scale-110 object-cover opacity-20 blur-2xl"
                   />
 
                   <AnimatePresence mode="popLayout" initial={false}>
-                    <motion.img
-                      key={images[active]}
-                      layoutId={imageLayoutId}
-                      src={images[active]}
-                      alt={card.title}
-                      initial={reduced || active === 0 ? false : { opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      transition={{ duration: reduced ? 0 : 0.2 }}
-                      className="absolute inset-0 h-full w-full object-contain"
-                    />
+                    {current.kind === 'video' ? (
+                      // Sin autoplay: el visitante decide cuándo gastar datos.
+                      // `muted` porque los clips se publican sin pista de audio.
+                      <motion.video
+                        key={current.src}
+                        src={current.src}
+                        poster={current.poster}
+                        controls
+                        muted
+                        playsInline
+                        preload="none"
+                        aria-label={card.title}
+                        initial={reduced ? false : { opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ duration: reduced ? 0 : 0.2 }}
+                        className="absolute inset-0 h-full w-full object-contain"
+                      />
+                    ) : (
+                      <motion.img
+                        key={current.src}
+                        layoutId={imageLayoutId}
+                        src={current.src}
+                        alt={card.title}
+                        initial={reduced || active === 0 ? false : { opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ duration: reduced ? 0 : 0.2 }}
+                        className="absolute inset-0 h-full w-full object-contain"
+                      />
+                    )}
                   </AnimatePresence>
                 </div>
 
                 {/* Tira de miniaturas: solo si el proyecto tiene imágenes extra */}
-                {images.length > 1 && (
+                {media.length > 1 && (
                   <div className="flex shrink-0 gap-2 overflow-x-auto border-t border-line bg-base/40 p-3 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                    {images.map((src, i) => (
+                    {media.map((m, i) => (
                       <button
-                        key={src}
+                        key={m.src}
                         type="button"
                         onClick={() => setActive(i)}
-                        aria-label={labels.image.replace('{n}', String(i + 1))}
+                        aria-label={(m.kind === 'video' ? labels.video : labels.image).replace(
+                          '{n}',
+                          String(i + 1),
+                        )}
                         aria-current={i === active}
                         className={cn(
-                          'h-14 w-20 shrink-0 overflow-hidden rounded-lg border transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-signal',
+                          'relative h-14 w-20 shrink-0 overflow-hidden rounded-lg border transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-signal',
                           i === active
                             ? 'border-signal'
                             : 'border-line opacity-60 hover:border-line-strong hover:opacity-100',
                         )}
                       >
                         <img
-                          src={src}
+                          src={still(m)}
                           alt=""
                           loading="lazy"
                           decoding="async"
                           className="h-full w-full object-cover"
                         />
+                        {/* Marca de video: triángulo de play sobre un disco base */}
+                        {m.kind === 'video' && (
+                          <span
+                            aria-hidden="true"
+                            className="absolute inset-0 m-auto flex h-6 w-6 items-center justify-center rounded-full bg-base/70 text-ink"
+                          >
+                            <svg viewBox="0 0 24 24" fill="currentColor" className="ml-0.5 h-3 w-3">
+                              <path d="M7 4.5v15l13-7.5z" />
+                            </svg>
+                          </span>
+                        )}
                       </button>
                     ))}
                   </div>

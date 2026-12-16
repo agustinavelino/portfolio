@@ -44,6 +44,36 @@ export const skills = {
 
 export const projects = [
   {
+    title: "DASH: cronómetro inalámbrico de 40 yardas con ESP32",
+    category: "Sistemas embebidos inalámbricos",
+    details: [
+      "Sistema para cronometrar el dash de 40 yardas en una liga juvenil de futbol americano de la CDMX. Empezó como servicio social y lo diseñé y construí yo solo: electrónica, firmware, app web, gabinete impreso en 3D y pruebas. Hoy el dash se toma con cronómetro de mano, que suele dar 0.2–0.3 s menos que el tiempo real y cambia según quién lo tome, y los sistemas comerciales cuestan miles de dólares. Los requisitos eran tiempos a centésimas con un error medido y documentado, splits a 10 y 40 yd, el resultado en el teléfono del coach en menos de 2 s, y operar con batería en una cancha sin internet.",
+      "Son tres estaciones idénticas en tripié —salida, puerta intermedia y meta—, cada una con un ESP32 WROOM-32U con antena SMA externa, un sensor láser de distancia VL53L1X y una celda 18650 con cargador TP4056 y elevador MT3608. Todas llevan el mismo firmware y el rol se elige con un DIP. La decisión central es el timestamp distribuido: cada estación marca el cruce con su propio reloj dentro de la interrupción, así que la latencia del radio no entra en la medición. La meta sincroniza los relojes cada 30 s con ráfagas de 7 ping-pongs por ESP-NOW y se queda con el de menor tiempo de ida y vuelta en lugar de promediarlos: así la cota de asimetría del enlace baja de ±10 ms a ±75 µs. La meta es también el hub, para no agregar un cuarto equipo: levanta su propia red WiFi y sirve por WebSocket una app de 15.4 KB sin dependencias externas. En paralelo diseñé en KiCad una PCB de 4 capas de 50×80 mm con el módulo soldado (76 piezas, DRC sin errores). La cotización salió en ~4,100 MXN, así que la primera entrega la armé en placa perforada, con ~455 MXN en materiales para las tres placas. El gabinete es de ASA, modelado en SolidWorks con scripts paramétricos en Python y con cuñas intercambiables de 0° a 25° para inclinar el sensor.",
+      "Validé cada término del presupuesto de error en banco y escribí la predicción antes de medir. Con un mismo pulso cableado a dos placas, cuyo valor real es cero, la sincronización dio σ = 168 µs en 200 eventos, 30 veces por debajo del requisito de 5 ms. Con la meta sirviendo la app a tres teléfonos que recargaban cada segundo, subió a σ ≤ 488 µs sin pérdidas, aunque las ráfagas de sincronización lentas pasaron del 14 % al 30 %. Con dos sensores viendo el mismo cruce medí σ = 10.93 ms entre ambos (7.73 ms por sensor). Mi predicción escrita era 10.7 ms: el número coincide, pero el mecanismo con el que la construí no es el que muestran los datos, y me quedan ~3.8 ms por sensor sin atribuir. Lo que sí quedó claro es que el error lo domina el muestreo del sensor, no el radio. En el camino corregí un desfase de exactamente 4 pulsos (el nodo contaba flancos mientras el hub arrancaba; lo resolví con un handshake antes de activar las interrupciones), cuelgues por el pin INT latcheado del sensor, un bus I2C que en protoboard solo funcionó bajándolo de 400 a 100 kHz, y brownouts del ESP32 alimentado por el USB de la PC. En diciembre de 2026 lo probé completo en cancha, con batería y midiendo de verdad: corridas de 4.75 y 5.23 s con split de 1.74 s a 10 yd. Falta comparar su exactitud en campo contra una referencia independiente. Si lo volviera a hacer, saldría antes de la protoboard y pondría desde el inicio un LED de referencia en las pruebas de banco.",
+    ],
+    highlights: [
+      "Sincronización de relojes por radio: σ = 168 µs contra un requisito de 5 ms",
+      "Con WiFi y tres teléfonos cargando la app: σ ≤ 488 µs y 0 pérdidas",
+      "Error por sensor de σ = 7.73 ms; predije 10.7 ms entre dos sensores y medí 10.93 ms",
+      "Prueba real en cancha: 40 yd en 5.23 s con split de 1.74 s, en vivo en el teléfono",
+      "App web de 15.4 KB servida por la propia estación, sin internet, por WebSocket",
+      "110 pruebas unitarias de la lógica de medición con g++",
+    ],
+    tags: ["ESP32 / C++", "KiCad", "Sistemas embebidos", "SolidWorks"],
+    github: "",
+    image: "/images/dash/estacion-tripie.webp",
+    gallery: [
+      { video: "/videos/dash/corrida-cancha.mp4", poster: "/videos/dash/corrida-cancha.webp" },
+      { video: "/videos/dash/resultado-telefono.mp4", poster: "/videos/dash/resultado-telefono.webp" },
+      "/images/dash/estacion-interior.webp",
+      "/images/dash/render-gabinete.webp",
+      "/images/dash/pcb-3d.webp",
+      "/images/dash/pcb-ruteo.webp",
+      "/images/dash/exp0-sincronizacion.webp",
+      "/images/dash/exp1-sensores.webp",
+    ],
+  },
+  {
     title: "Instrumentación analógica de deshidratador híbrido",
     category: "Electrónica e instrumentación",
     details: [
@@ -217,6 +247,7 @@ export const ui = {
     next: 'Proyecto siguiente',
     close: 'Cerrar',
     image: 'Imagen {n}',
+    video: 'Video {n}',
     viewOnGitHub: 'Ver en GitHub →',
     highlights: 'Highlights',
   },
