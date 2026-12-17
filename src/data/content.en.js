@@ -43,6 +43,31 @@ export const skills = {
 
 export const projects = [
   {
+    title: "Electrical and control system for a 2-axis gantry crane",
+    category: "Power electronics and control",
+    details: [
+      "An academic prototype of a gantry crane that lifts, moves and lowers a 20 L water jug (about 20 kg), designed for food bank logistics. The challenge required lifting at least 50 cm, moving between 0.9 and 1.1 m in a single degree of freedom, a metal frame of at most 1.25 m per side, final electronics without breadboards, manual and automatic modes, an emergency stop and indicators for mode, stage, count and measurements, all without buying ready-made mechanisms. My part was the electronics: the power and isolation architecture, the design and soldering of the interface boards, the panel wiring and the integration with the ESP32 and the Raspberry Pi.",
+      "The system is split into three domains that never share ground: power, with a 24 V, 14.6 A switching supply; control, with an ESP32 powered by an isolated 5 V, 2 A charger, because a buck converter from the 24 V rail would have tied the grounds together; and interface, with a Raspberry Pi 5 and a 7\" touchscreen. Each axis has a 1.8 N·m NEMA23 at 1600 pulses per revolution, which gives 40 pulses/mm on X with a GT2 pulley and 16 pulses/mm on Z with a 100 mm per revolution drum. Signals cross between domains through interface boards built for each function. STEP, DIR and ENA use one 2N2222 per signal, because a TXS0108E level shifter cannot deliver the 7 to 16 mA the driver's optical inputs need. Eight PC817 channels handle the limit switches, the emergency stop sensing and the three 24 V pilot lights; the limits are normally closed, so a broken wire reads as an active stop. The UART link between the Pi and the ESP32 uses two 6N137, since at 115 200 baud a bit lasts about 8.7 µs and the PC817 is too slow for that. Isolating the communication was decided after a laptop USB port was damaged during testing. A TCA9548A multiplexer makes it possible to read two 12-bit AS5600 encoders that share the same I²C address. Protection combines a 10 A main slow-blow fuse, a 4 A fuse per driver and a 1 A fuse for limits and pilot lights, a normally closed mushroom emergency stop that cuts the 24 V in hardware, and a relay the ESP32 opens on a fault. The ESP32 makes every safety decision; the Pi only sends commands and displays telemetry.",
+      "The prototype was assembled in its enclosure, with the touch HMI, the pilot lights following the system state and the Z axis lifting a test box. The most important fault during integration was the HMI showing \"NO LINK\", and it had three causes. The emergency stop sensing GPIO was floating and kept triggering its interrupt. The 10 ms control task did not yield the CPU when the encoders' I²C reads failed, which was fixed by yielding at least 1 ms every cycle and lowering the timeout from 10 to 5 ms. And a NaN value broke the telemetry JSON, so it is now sent as 0. A second communication path over USB was added afterwards.",
+    ],
+    highlights: [
+      "Three isolated ground domains (24 V, ESP32 and Pi) joined only by 10 optocouplers: 8 PC817 and 2 6N137",
+      "24 V/14.6 A supply with 4 slow-blow fuses (10 A, 2 × 4 A and 1 A) and a mushroom stop that cuts power in hardware",
+      "Isolated UART link at 115 200 baud, with JSON telemetry every 100 ms and link-loss detection at 1.5 s",
+      "Closed loop with 12-bit encoders every 10 ms; flags a fault if the error exceeds 400 steps",
+      "Resolution of 40 pulses/mm on X over 1000 mm of travel and 16 pulses/mm on Z over 550 mm",
+      "Three causes of communication loss found and fixed: floating GPIO, a task that did not yield the CPU and invalid JSON",
+    ],
+    tags: ["ESP32", "Galvanic isolation", "Stepper motors", "Raspberry Pi"],
+    github: "",
+    image: "/images/grua/portada-grua.jpeg",
+    gallery: [
+      { video: "/videos/grua/grua-cerca.mp4", poster: "/videos/grua/grua-cerca.webp" },
+      "/images/grua/gabinete-abierto.webp",
+      "/images/grua/placa-optoacopladores.webp",
+    ],
+  },
+  {
     title: "DASH: wireless 40-yard dash timer with ESP32",
     category: "Wireless embedded systems",
     details: [
