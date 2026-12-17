@@ -84,7 +84,7 @@ export function Carousel({
 }: {
   items: ReactNode[]
   labels: CarouselLabels
-  /** Se renderiza a la izquierda de las flechas, alineado al contenedor. */
+  /** Se renderiza sobre la fila de tarjetas, alineado al contenedor. */
   header?: ReactNode
   initialScroll?: number
 }) {
@@ -128,53 +128,58 @@ export function Carousel({
 
   return (
     <CarouselContext.Provider value={{ onCardClose, labels }}>
-      <div className="relative">
-        {/* Cabecera alineada al contenedor: etiqueta a la izquierda, flechas a la derecha */}
-        <div className="mx-auto mb-10 flex max-w-container items-center justify-between gap-6 px-gutter">
-          {header}
-          <div className="flex shrink-0 gap-2">
-            <ArrowButton
-              direction="left"
-              label={labels.prev}
-              disabled={!canScrollLeft}
-              onClick={() => scrollBy(-1)}
-            />
+      <div>
+        {/* Cabecera alineada al contenedor: solo la etiqueta de sección */}
+        <div className="mx-auto mb-10 max-w-container px-gutter">{header}</div>
+
+        {/* Fila de tarjetas con su desvanecido y sus flechas superpuestos */}
+        <div className="relative">
+          {/*
+            Scroller a sangre: ocupa todo el ancho de la sección. La fila interior
+            usa `mx-auto max-w-container px-gutter`, así la primera tarjeta queda
+            alineada con la cabecera y el resto se derrama hacia la derecha.
+          */}
+          <div
+            ref={carouselRef}
+            onScroll={checkScrollability}
+            className="w-full overflow-x-auto scroll-smooth [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            <div className="mx-auto flex max-w-container gap-4 px-gutter">
+              {items.map((item, index) => (
+                <div key={index}>{item}</div>
+              ))}
+              {/* Aire al final: el padding del contenedor no aplica tras el derrame */}
+              <div aria-hidden="true" className="w-4 shrink-0 md:w-24" />
+            </div>
+          </div>
+
+          {/* Desvanecido en el borde derecho: indica que hay más contenido */}
+          <div
+            aria-hidden="true"
+            className={cn(
+              'pointer-events-none absolute inset-y-0 right-0 w-20 bg-gradient-to-l from-base to-transparent transition-opacity duration-200',
+              canScrollRight ? 'opacity-100' : 'opacity-0',
+            )}
+          />
+
+          {/* Flechas junto a las tarjetas, en el borde derecho y centradas en
+              su altura: ahí es donde se mira para pasar a la siguiente. Van
+              apiladas para caber en el margen sin tapar la tarjeta en móvil. */}
+          <div className="absolute top-1/2 right-3 z-10 flex -translate-y-1/2 flex-col gap-2 md:right-6">
             <ArrowButton
               direction="right"
               label={labels.next}
               disabled={!canScrollRight}
               onClick={() => scrollBy(1)}
             />
+            <ArrowButton
+              direction="left"
+              label={labels.prev}
+              disabled={!canScrollLeft}
+              onClick={() => scrollBy(-1)}
+            />
           </div>
         </div>
-
-        {/*
-          Scroller a sangre: ocupa todo el ancho de la sección. La fila interior
-          usa `mx-auto max-w-container px-gutter`, así la primera tarjeta queda
-          alineada con la cabecera y el resto se derrama hacia la derecha.
-        */}
-        <div
-          ref={carouselRef}
-          onScroll={checkScrollability}
-          className="w-full overflow-x-auto scroll-smooth [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
-          <div className="mx-auto flex max-w-container gap-4 px-gutter">
-            {items.map((item, index) => (
-              <div key={index}>{item}</div>
-            ))}
-            {/* Aire al final: el padding del contenedor no aplica tras el derrame */}
-            <div aria-hidden="true" className="w-4 shrink-0 md:w-24" />
-          </div>
-        </div>
-
-        {/* Desvanecido en el borde derecho: indica que hay más contenido */}
-        <div
-          aria-hidden="true"
-          className={cn(
-            'pointer-events-none absolute inset-y-0 right-0 w-20 bg-gradient-to-l from-base to-transparent transition-opacity duration-200',
-            canScrollRight ? 'opacity-100' : 'opacity-0',
-          )}
-        />
       </div>
     </CarouselContext.Provider>
   )

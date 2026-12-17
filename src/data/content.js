@@ -44,31 +44,6 @@ export const skills = {
 
 export const projects = [
   {
-    title: "Sistema eléctrico y de control de una grúa viajera de 2 ejes",
-    category: "Electrónica de potencia y control",
-    details: [
-      "Prototipo académico de una grúa viajera que eleva, traslada y baja un garrafón de agua de 20 L (unos 20 kg), pensado para la logística de bancos de alimentos. El reto pedía elevar al menos 50 cm, trasladar entre 0.9 y 1.1 m en un solo grado de libertad, una estructura metálica de 1.25 m por lado como máximo, electrónica final sin protoboard, modos manual y automático, paro de emergencia e indicadores de modo, etapa, conteo y mediciones, todo sin comprar mecanismos ya hechos. Mi parte fue la electrónica: la arquitectura de alimentación y aislamiento, el diseño y soldado de las placas de interfaz, el cableado del tablero y la integración con el ESP32 y la Raspberry Pi.",
-      "El sistema se divide en tres dominios que nunca comparten tierra: potencia, con una fuente conmutada de 24 V y 14.6 A; control, con un ESP32 alimentado por un cargador aislado de 5 V y 2 A, porque un buck desde los 24 V habría unido las tierras; e interfaz, con una Raspberry Pi 5 y una pantalla táctil de 7\". Cada eje lleva un NEMA23 de 1.8 N·m a 1600 pulsos por vuelta, lo que da 40 pulsos/mm en X con polea GT2 y 16 pulsos/mm en Z con un tambor de 100 mm por vuelta. Las señales cruzan entre dominios por placas de interfaz hechas para cada función. STEP, DIR y ENA usan un 2N2222 por señal, porque un traductor TXS0108E no entrega los 7 a 16 mA que piden las entradas ópticas del driver. Ocho canales PC817 manejan los finales de carrera, el sensado del paro y las tres luces piloto de 24 V; los finales son normalmente cerrados, así que un cable roto se lee como tope activo. El enlace UART entre la Pi y el ESP32 usa dos 6N137, ya que a 115 200 baudios un bit dura unos 8.7 µs y el PC817 es demasiado lento para eso. Aislar la comunicación se decidió después de que un puerto USB de una laptop se dañó en las pruebas. Un multiplexor TCA9548A permite leer por I²C dos encoders AS5600 de 12 bits que comparten dirección. La protección combina un fusible retardado general de 10 A, uno de 4 A por driver y uno de 1 A para finales y pilotos, un paro tipo hongo normalmente cerrado que corta los 24 V por hardware y un relevador que el ESP32 abre ante una falla. Todas las decisiones de seguridad las toma el ESP32; la Pi solo envía órdenes y muestra la telemetría.",
-      "El prototipo quedó ensamblado en su gabinete, con la HMI táctil, las luces piloto encendiendo según el estado del sistema y el eje Z elevando una caja de prueba. La falla más importante de la integración fue que la HMI marcaba «SIN ENLACE», y tenía tres causas. El GPIO del sensado del paro estaba al aire y disparaba la interrupción sin parar. La tarea de control de 10 ms no cedía el CPU cuando fallaban las lecturas I²C de los encoders, lo que se corrigió cediendo al menos 1 ms en cada ciclo y bajando el timeout de 10 a 5 ms. Y un valor NaN rompía el JSON de la telemetría, que ahora se envía como 0. Después se agregó un segundo camino de comunicación por USB.",
-    ],
-    highlights: [
-      "Tres dominios de tierra aislados (24 V, ESP32 y Pi) unidos solo por 10 optoacopladores: 8 PC817 y 2 6N137",
-      "Fuente de 24 V/14.6 A con 4 fusibles retardados (10 A, 2 × 4 A y 1 A) y paro de hongo que corta la potencia por hardware",
-      "Enlace UART aislado a 115 200 baudios, con telemetría JSON cada 100 ms y detección de pérdida de enlace a los 1.5 s",
-      "Lazo cerrado con encoders de 12 bits cada 10 ms; marca falla si el error supera 400 pasos",
-      "Resolución de 40 pulsos/mm en X sobre 1000 mm de recorrido y de 16 pulsos/mm en Z sobre 550 mm",
-      "Tres causas de pérdida de comunicación identificadas y corregidas: GPIO flotante, tarea que no cedía el CPU y JSON inválido",
-    ],
-    tags: ["ESP32", "Aislamiento galvánico", "Motores a pasos", "Raspberry Pi"],
-    github: "",
-    image: "/images/grua/portada-grua.jpeg",
-    gallery: [
-      { video: "/videos/grua/grua-cerca.mp4", poster: "/videos/grua/grua-cerca.webp" },
-      "/images/grua/gabinete-abierto.webp",
-      "/images/grua/placa-optoacopladores.webp",
-    ],
-  },
-  {
     title: "DASH: cronómetro inalámbrico de 40 yardas con ESP32",
     category: "Sistemas embebidos inalámbricos",
     details: [
@@ -96,6 +71,31 @@ export const projects = [
       "/images/dash/pcb-ruteo.webp",
       "/images/dash/exp0-sincronizacion.webp",
       "/images/dash/exp1-sensores.webp",
+    ],
+  },
+  {
+    title: "Sistema eléctrico y de control de una grúa viajera de 2 ejes",
+    category: "Electrónica de potencia y control",
+    details: [
+      "Prototipo académico de una grúa viajera que eleva, traslada y baja un garrafón de agua de 20 L (unos 20 kg), pensado para la logística de bancos de alimentos. El reto pedía elevar al menos 50 cm, trasladar entre 0.9 y 1.1 m en un solo grado de libertad, una estructura metálica de 1.25 m por lado como máximo, electrónica final sin protoboard, modos manual y automático, paro de emergencia e indicadores de modo, etapa, conteo y mediciones, todo sin comprar mecanismos ya hechos. Mi parte fue la electrónica: la arquitectura de alimentación y aislamiento, el diseño y soldado de las placas de interfaz, el cableado del tablero y la integración con el ESP32 y la Raspberry Pi.",
+      "El sistema se divide en tres dominios que nunca comparten tierra: potencia, con una fuente conmutada de 24 V y 14.6 A; control, con un ESP32 alimentado por un cargador aislado de 5 V y 2 A, porque un buck desde los 24 V habría unido las tierras; e interfaz, con una Raspberry Pi 5 y una pantalla táctil de 7\". Cada eje lleva un NEMA23 de 1.8 N·m a 1600 pulsos por vuelta, lo que da 40 pulsos/mm en X con polea GT2 y 16 pulsos/mm en Z con un tambor de 100 mm por vuelta. Las señales cruzan entre dominios por placas de interfaz hechas para cada función. STEP, DIR y ENA usan un 2N2222 por señal, porque un traductor TXS0108E no entrega los 7 a 16 mA que piden las entradas ópticas del driver. Ocho canales PC817 manejan los finales de carrera, el sensado del paro y las tres luces piloto de 24 V; los finales son normalmente cerrados, así que un cable roto se lee como tope activo. El enlace UART entre la Pi y el ESP32 usa dos 6N137, ya que a 115 200 baudios un bit dura unos 8.7 µs y el PC817 es demasiado lento para eso. Aislar la comunicación se decidió después de que un puerto USB de una laptop se dañó en las pruebas. Un multiplexor TCA9548A permite leer por I²C dos encoders AS5600 de 12 bits que comparten dirección. La protección combina un fusible retardado general de 10 A, uno de 4 A por driver y uno de 1 A para finales y pilotos, un paro tipo hongo normalmente cerrado que corta los 24 V por hardware y un relevador que el ESP32 abre ante una falla. Todas las decisiones de seguridad las toma el ESP32; la Pi solo envía órdenes y muestra la telemetría.",
+      "El prototipo quedó ensamblado en su gabinete, con la HMI táctil, las luces piloto encendiendo según el estado del sistema y el eje Z elevando una caja de prueba. La falla más importante de la integración fue que la HMI marcaba «SIN ENLACE», y tenía tres causas. El GPIO del sensado del paro estaba al aire y disparaba la interrupción sin parar. La tarea de control de 10 ms no cedía el CPU cuando fallaban las lecturas I²C de los encoders, lo que se corrigió cediendo al menos 1 ms en cada ciclo y bajando el timeout de 10 a 5 ms. Y un valor NaN rompía el JSON de la telemetría, que ahora se envía como 0. Después se agregó un segundo camino de comunicación por USB.",
+    ],
+    highlights: [
+      "Tres dominios de tierra aislados (24 V, ESP32 y Pi) unidos solo por 10 optoacopladores: 8 PC817 y 2 6N137",
+      "Fuente de 24 V/14.6 A con 4 fusibles retardados (10 A, 2 × 4 A y 1 A) y paro de hongo que corta la potencia por hardware",
+      "Enlace UART aislado a 115 200 baudios, con telemetría JSON cada 100 ms y detección de pérdida de enlace a los 1.5 s",
+      "Lazo cerrado con encoders de 12 bits cada 10 ms; marca falla si el error supera 400 pasos",
+      "Resolución de 40 pulsos/mm en X sobre 1000 mm de recorrido y de 16 pulsos/mm en Z sobre 550 mm",
+      "Tres causas de pérdida de comunicación identificadas y corregidas: GPIO flotante, tarea que no cedía el CPU y JSON inválido",
+    ],
+    tags: ["ESP32", "Aislamiento galvánico", "Motores a pasos", "Raspberry Pi"],
+    github: "",
+    image: "/images/grua/portada-grua.jpeg",
+    gallery: [
+      { video: "/videos/grua/grua-cerca.mp4", poster: "/videos/grua/grua-cerca.webp" },
+      "/images/grua/gabinete-abierto.webp",
+      "/images/grua/placa-optoacopladores.webp",
     ],
   },
   {
